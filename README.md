@@ -1,5 +1,7 @@
 # RL78_F24_ISP_Boot_loader_I2C
 
+[繁體中文](README.zh-TW.md) | [English](README.md)
+
 I2C ISP Boot for R7F124FPJ5xFB. This device Boot supports only this update interface/protocol.
 
 ## Board and interface
@@ -29,13 +31,14 @@ Boot owns physical vectors: AA selects Boot handlers; 55 forwards through the Ap
 - `hal/isp/`: protocol/update engine and transport adapters; `hal/device/` and `hal/flash/` own hardware access.
 - `hal/image/image_metadata.c/.h`, `hal/image/image_metadata_profile.c`: independent parser and expected profile.
 
-App release/IRQ edits belong to the paired [App project](../RL78_F24_ISP_Boot_loader_I2C_app/README.md).
+App release/IRQ edits belong to the paired [App project](https://github.com/released/RL78_F24_ISP_Boot_loader_I2C_app).
 
 ## Smart Configurator
 
-Open this project's same-name `.scfg` from the CS+ Smart Configurator node.
-After editing, use **Generate Code**, then **Rebuild** or the PowerShell command
-below. Xmodem uses UART peripherals; UART0 remains the independent text Log.
+- Open this project's same-name `.scfg` from the CS+ Smart Configurator node.
+- After editing, use **Generate Code**, then **Rebuild** in CS+.
+- The command-line build below is optional.
+- I2C updates use IICA0. UART0 carries diagnostic text only.
 
 Pre-build checks the MCU, pins, clocks, serial contract and actual generated
 registers, then creates this project's `sc_peripheral_config.generated.h` for
@@ -113,11 +116,9 @@ Only the sources registered in this project's CS+ configuration are linked.
 Generated main/vector implementations must not become a second active entry.
 Retain the `custom_func.c` callbacks and the selected startup adapter after code generation.
 
-Boot and App each carry a local contract. Keep their MCU, Flash layout, image format,
-IRQ ABI, handoff and communication settings compatible when installing a pair.
-App releases are edited in `app_image_config.h` and `app_irq_handlers.h` in the App project.
-Rebuild the selected App to regenerate its metadata, vector table, update BIN and timing BINs.
-The App build does not read or rewrite a Boot checkout.
+- Boot and App each carry local contracts. Keep MCU, Flash layout, image format, IRQ ABI, handoff and communication settings compatible when installing a pair.
+- Edit App releases in `app_image_config.h` and `app_irq_handlers.h` in the App project. Rebuild the selected App to regenerate metadata, vectors, update BIN and timing BINs.
+- An App-only build does not require Boot sources and does not rewrite Boot. Optional combined-image packaging may read validated Boot artifacts when available.
 
 ## I2C operation and companion projects
 
